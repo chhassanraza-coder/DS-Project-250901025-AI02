@@ -1,0 +1,17 @@
+# compiled binaries
+bioscan
+gen
+test_structures
+benchmark
+*.exe
+*.o
+*.obj
+*.out
+# raw datasets (>50 MB rule): keep generator scripts + small samples only
+data/*.csv
+!data/sample_*.csv
+# results can be regenerated
+benchmarks/results/*.csv
+__pycache__/
+.vscode/
+.idea/
