@@ -4,6 +4,8 @@
 #pragma once
 #include "data_structure.h"
 
+using namespace std;
+
 class DoublyLinkedList : public DataStructure {
     struct Node {
         Variant v;
@@ -49,7 +51,7 @@ public:
         return true;
     }
 
-    size_t rangeQuery(uint64_t lo, uint64_t hi, std::vector<Variant>* out) const override {
+    size_t rangeQuery(uint64_t lo, uint64_t hi, vector<Variant>* out) const override {
         size_t count = 0;
         for (Node* p = head_; p; p = p->next) {
             ++steps_;
@@ -85,7 +87,7 @@ public:
     }
 
     // Fast bulk load: input keys are unique, so skip the duplicate scan.
-    void load(const std::vector<Variant>& records) override {
+    void load(const vector<Variant>& records) override {
         for (const auto& r : records) pushFront(r);
     }
 };
