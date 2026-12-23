@@ -3,6 +3,8 @@
 #include <cstdint>
 #include <string>
 
+using namespace std;
+
 // One genomic variant. Records are uniquely identified by (chromosome, position),
 // packed into a single 64-bit KEY so every structure compares one integer:
 //   key = (chromosome << 32) | position
@@ -26,17 +28,17 @@ inline uint64_t makeKey(unsigned chrom, uint32_t pos) {
 inline unsigned chromOf(uint64_t key) { return static_cast<unsigned>(key >> 32); }
 inline uint32_t posOf(uint64_t key)   { return static_cast<uint32_t>(key & 0xFFFFFFFFu); }
 
-inline std::string chromName(unsigned c) {
+inline string chromName(unsigned c) {
     if (c == 23) return "X";
     if (c == 24) return "Y";
-    return std::to_string(c);
+    return to_string(c);
 }
 // Returns 0 if the text is not a valid chromosome.
-inline unsigned parseChrom(const std::string& s) {
+inline unsigned parseChrom(const string& s) {
     if (s == "X" || s == "x") return 23;
     if (s == "Y" || s == "y") return 24;
     try {
-        int v = std::stoi(s);
+        int v = stoi(s);
         return (v >= 1 && v <= 22) ? static_cast<unsigned>(v) : 0;
     } catch (...) { return 0; }
 }
