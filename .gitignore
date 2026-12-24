@@ -1,17 +1,15 @@
 # compiled binaries
 bioscan
 gen
-test_structures
 benchmark
+test_structures
 *.exe
 *.o
 *.obj
 *.out
-# raw datasets (>50 MB rule): keep generator scripts + small samples only
-data/*.csv
-!data/sample_*.csv
-# results can be regenerated
-benchmarks/results/*.csv
+# raw dataset (>50 MB rule is not hit, but it is reproducible): regenerate with `make dataset`
+data/variants_100k.csv
+# python caches / editors
 __pycache__/
 .vscode/
 .idea/
