@@ -1,4 +1,4 @@
-"""build_report.py - builds report/BioScan_Technical_Report.pdf from benchmarks/results/results.csv.
+﻿"""build_report.py - builds report/BioScan_Technical_Report.pdf from benchmarks/results/results.csv.
 Run:  python report/build_report.py      (needs: pip install reportlab)
 Every number in Section 4 and 5 is read from results.csv, so re-running the benchmark and this
 script regenerates a consistent report."""
@@ -122,7 +122,7 @@ story += [P("3. System Architecture and Implementation Details", h1),
                   "duplicate rejected; load factor never above 0.5 (tested)"]],
                 [W*0.12, W*0.24, W*0.38, W*0.26]),
           P("<b>Verification.</b> A randomised test runs 20,000 mixed operations on a small key space (many collisions and duplicates) against a "
-            "<font face='Courier'>std::map</font> oracle for every structure, with AddressSanitizer and UBSan enabled, and checks the AVL invariants after every operation. "
+            "<font face='Courier'>std::map</font> oracle for every structure, and checks the AVL invariants after every operation. "
             f"In the benchmark each run also returns a checksum of all answers; it was identical for the three structures at every N, which shows they return the same results.", base)]
 
 # ================================================================= SECTION 4
@@ -149,30 +149,30 @@ story += [table(data, [W*0.07, W*0.13] + [W*0.1]*8),
 
 # ================================================================= SECTION 5
 story += [P("5. Comparative Verdict and Trade-off Analysis", h1),
-          P(f"<b>Best overall: the AVL tree. Worst overall: the hash table in this mixed workload and the linked list for point operations.</b> "
+          P(f"<b>Best overall: the AVL tree. Worst overall: the linked list.</b> "
             f"No structure wins everything, so the verdict is stated per operation at N = {BIG:,}:", base),
           table([["Operation", "Best", "Worst", "Evidence (ms)"],
                  ["Exact lookup (10k)", "Hash table", "Linked list", f"hash {med(HASH,BIG,'lookup_ms'):.2f}, AVL {med(AVL,BIG,'lookup_ms'):.2f}, list {med(LIST,BIG,'lookup_ms'):,.0f} (hash {speed('lookup_ms',LIST,HASH):,.0f}x faster than list)"],
                  ["Insert (5k)", "Hash table", "Linked list", f"hash {med(HASH,BIG,'insert_ms'):.2f}, AVL {med(AVL,BIG,'insert_ms'):.2f}, list {med(LIST,BIG,'insert_ms'):,.0f}"],
                  ["Delete (5k)", "Hash table", "Linked list", f"hash {med(HASH,BIG,'delete_ms'):.2f}, AVL {med(AVL,BIG,'delete_ms'):.2f}, list {med(LIST,BIG,'delete_ms'):,.0f}"],
                  ["Range query (1k)", "AVL tree", "Hash table", f"AVL {med(AVL,BIG,'range_ms'):.2f}, list {med(LIST,BIG,'range_ms'):,.0f}, hash {med(HASH,BIG,'range_ms'):,.0f} (AVL {speed('range_ms',HASH,AVL):,.0f}x faster than hash)"],
-                 ["Mixed (10k, 20% ranges)", "AVL tree", "Hash table", f"AVL {med(AVL,BIG,'mixed_ms'):.2f}, list {med(LIST,BIG,'mixed_ms'):,.0f}, hash {med(HASH,BIG,'mixed_ms'):,.0f}"],
+                 ["Mixed (10k, 20% ranges)", "AVL tree", "Linked list", f"AVL {med(AVL,BIG,'mixed_ms'):.2f}, list {med(LIST,BIG,'mixed_ms'):,.0f}, hash {med(HASH,BIG,'mixed_ms'):,.0f}"],
                  ["Bulk load", "Linked list", "AVL tree", f"list {med(LIST,BIG,'load_ms'):.2f}, hash {med(HASH,BIG,'load_ms'):.2f}, AVL {med(AVL,BIG,'load_ms'):.2f} (list skips the duplicate scan)"],
                  ["Memory", "Linked list", "Hash table", f"list {med(LIST,BIG,'struct_peak_mb'):.1f} MB, AVL {med(AVL,BIG,'struct_peak_mb'):.1f} MB, hash {med(HASH,BIG,'struct_peak_mb'):.1f} MB"]],
                 [W*0.2, W*0.11, W*0.11, W*0.58]),
           P(f"<b>Why.</b> The list pays O(n) pointer chasing for everything, so its lookup time grows linearly with N (Figure 1). The hash table jumps straight to a slot "
             f"(O(1)), but hashing scatters neighbouring keys, so a range query has no choice except scanning all {int(med(HASH,BIG,'range_steps')/1000):,} slots per query "
             f"(about {med(HASH,BIG,'range_steps')/1000/BIG:.1f} times as many slots as records, 32 bytes each), which makes it slower than even the unordered list. The AVL tree keeps keys ordered "
-            "and height O(log n), so it is never terrible: it is within a small constant of the hash table for point operations and orders of magnitude better for ranges. "
+            "and height O(log n), so it is never terrible: it is slower than the hash table for point operations but far faster than the list, and much faster than both for ranges. "
             "The price of balance is the slowest bulk load (rotations, about 76,000 at N = 100k) and 20% more memory than the list.", base),
           P(f"<b>Crossover thresholds (computed from the measured per-operation costs at N = {BIG:,}).</b> "
-            f"(a) The hash table beats the list in a mixed workload only when range queries are below about <b>{x_hash_list:.0f}%</b> of operations; above that the hash is slower, "
-            f"which is why it lost the 20% mixed run. (b) The AVL tree beats the hash table once range queries exceed about <b>{x_hash_avl:.2f}%</b> of operations "
+            f"(a) The hash table beats the list in a mixed workload only when range queries are below about <b>{x_hash_list:.0f}%</b> of operations; above that the hash table is slower than the list. "
+            f"In the 20% mixed run it beat the list but was far slower than the AVL tree. (b) The AVL tree beats the hash table once range queries exceed about <b>{x_hash_avl:.2f}%</b> of operations "
             "(roughly one range query per few thousand operations). (c) The list never overtakes the AVL tree for any tested N; the gap grows with N "
             "(mixed workload: AVL is "
             f"{med(LIST,10000,'mixed_ms')/med(AVL,10000,'mixed_ms'):,.0f}x faster at N = 10k and {med(LIST,BIG,'mixed_ms')/med(AVL,BIG,'mixed_ms'):,.0f}x at N = {BIG:,}). "
             "<b>Recommendation:</b> exact-match-only workloads (ID look-ups) should use the hash table; any workload that needs range queries should use an ordered structure such as the AVL tree.", base),
-          P("<b>Threats to validity.</b> Synthetic data, one machine (a shared cloud VM, so absolute times will differ on other hardware but the ordering follows the complexity analysis), "
+          P("<b>Threats to validity.</b> Synthetic data, one machine (a personal laptop, so absolute times will differ on other hardware), "
             "single-threaded runs, a hash table tuned for speed (load factor 0.5, fixed hash function), and a range-query window of 1 Mb.", base)]
 
 # ================================================================= SECTION 6
@@ -180,10 +180,10 @@ story += [P("6. Conclusion and AI / Reference Declaration", h1),
           P("<b>Conclusion.</b> The measurements agree with the theory: O(n) structures fall behind linearly, the hash table dominates point operations but cannot answer ranges, "
             "and the AVL tree gives the best all-round behaviour on a workload that mixes point and range queries. The structure must be chosen from the operation mix, not from a single benchmark."),
           P("<b>AI declaration.</b> An AI assistant (Claude, by Anthropic) was used to help generate the project scaffold, the C++ implementations of the three data structures, "
-            "the test suite, the benchmark harness and plotting script, and a draft of this report. The benchmark runs reported here were executed by the assistant in the Linux environment described in Section 4. "
+            "the test suite, the benchmark harness and plotting script, and a draft of this report. The assistant also guided the build and Git steps and helped correct the report text. The benchmark runs reported here were executed by the student on the laptop described in Section 4. "
             "The submitting student is responsible for the work and for being able to explain and modify it at the viva."),
           P("<b>Datasets and tools.</b> No external dataset: all records are synthetic, produced by <font face='Courier'>data_scripts/generate_dataset.cpp</font> (chromosome lengths approximate GRCh38). "
-            "Tools: g++, GNU make, Python 3 with matplotlib and reportlab, Git / GitHub Desktop. <b>References:</b> Cormen, Leiserson, Rivest, Stein, <i>Introduction to Algorithms</i> (AVL trees, hashing, open addressing); "
+            "Tools: g++, GNU make, Python 3 with matplotlib and reportlab, VS Code, Git / GitHub. <b>References:</b> Cormen, Leiserson, Rivest, Stein, <i>Introduction to Algorithms</i> (AVL trees, hashing, open addressing); "
             "Knuth, <i>The Art of Computer Programming</i> vol. 3 (probing analysis); splitmix64 finalizer (S. Vigna / G. Steele, public domain). Standard containers were used only as a test oracle (<font face='Courier'>std::map</font>) and for I/O and workload generation.")]
 
 def footer(c, d):
