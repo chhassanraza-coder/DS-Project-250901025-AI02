@@ -13,3 +13,4 @@ data/variants_100k.csv
 __pycache__/
 .vscode/
 .idea/
+bench_log.csv
