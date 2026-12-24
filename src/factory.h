@@ -1,5 +1,4 @@
-// factory.h - one place that knows every structure. When you finish the AVL tree and
-// the hash table, add them here and the CLI, tests and benchmarks pick them up.
+// factory.h - one place that knows every structure. The CLI, tests and benchmarks pick up any structure listed here.
 #pragma once
 #include <memory>
 #include <string>
